@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kiss List" />
+  <meta name="theme-color" content="#1a0a0f" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Kiss List 💋</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0509;
+      --surface: #1c0d14;
+      --surface2: #261119;
+      --rose: #e8306a;
+      --rose-light: #f06090;
+      --rose-dark: #a01f48;
+      --blush: #f5c2d0;
+      --gold: #e8b86d;
+      --text: #f5e6ea;
+      --text-muted: #9a7080;
+      --border: rgba(232,48,106,0.18);
+      --nav-h: 68px;
+      --header-h: 58px;
+      --radius: 16px;
+      --shadow: 0 4px 24px rgba(232,48,106,0.15);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* bg texture */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse at 20% 20%, rgba(232,48,106,0.08) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 80%, rgba(168,28,72,0.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: var(--header-h);
+      background: rgba(15,5,9,0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem; font-weight: 900; font-style: italic;
+      background: linear-gradient(135deg, var(--rose-light), var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: .5px;
+    }
+    header .lip { font-size: 1.3rem; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+      height: var(--nav-h);
+      background: rgba(15,5,9,0.95);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: flex;
+    }
+    nav button {
+      flex: 1; border: none; background: none; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      font-family: 'DM Sans', sans-serif; font-size: .65rem; font-weight: 600;
+      color: var(--text-muted); transition: color .2s; letter-spacing: .3px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    nav button.active { color: var(--rose-light); }
+    nav button .nav-icon { font-size: 1.3rem; line-height: 1; }
+
+    /* ── MAIN ── */
+    main {
+      position: relative; z-index: 1;
+      padding-top: calc(var(--header-h) + 16px);
+      padding-bottom: calc(var(--nav-h) + 20px);
+      min-height: 100vh;
+    }
+    .page { display: none; padding: 0 14px; animation: fadeUp .25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    /* ── HOME ── */
+    .home-hero {
+      text-align: center;
+      padding: 28px 20px 24px;
+      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      position: relative; overflow: hidden;
+    }
+    .home-hero::before {
+      content: '💋';
+      position: absolute; top: -10px; right: -10px;
+      font-size: 5rem; opacity: .06; transform: rotate(15deg);
+    }
+    .home-hero .big-lip { font-size: 3.5rem; margin-bottom: 8px; display: block; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+    .home-hero h2 {
+      font-family: 'Playfair Display', serif; font-style: italic;
+      font-size: 1.5rem; font-weight: 900;
+      background: linear-gradient(135deg, var(--rose-light), var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+    .home-hero p { color: var(--text-muted); font-size: .82rem; }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 14px; text-align: center;
+    }
+    .stat-box .stat-n {
+      font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 900;
+      color: var(--rose-light); line-height: 1; margin-bottom: 4px;
+    }
+    .stat-box .stat-lbl { font-size: .72rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+
+    .rating-bar-wrap { margin-bottom: 12px; }
+    .rating-avg {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .rating-avg .avg-n {
+      font-family: 'Playfair Display', serif; font-size: 2.8rem; font-weight: 900;
+      color: var(--gold); line-height: 1; flex-shrink: 0;
+    }
+    .rating-avg .avg-info { flex: 1; }
+    .rating-avg .avg-label { font-size: .72rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+    .stars { color: var(--gold); font-size: 1rem; letter-spacing: 2px; }
+
+    /* ── LISTA ── */
+    .kiss-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 12px;
+      cursor: pointer; transition: border-color .2s, transform .15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .kiss-card:active { transform: scale(.98); border-color: var(--rose); }
+    .kiss-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--rose-dark), var(--rose));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; font-weight: 900; color: #fff; flex-shrink: 0;
+      font-family: 'Playfair Display', serif;
+    }
+    .kiss-info { flex: 1; min-width: 0; }
+    .kiss-name { font-size: .97rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kiss-sub { font-size: .75rem; color: var(--text-muted); margin-top: 2px; }
+    .kiss-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+    .rating-pill {
+      background: rgba(232,184,109,0.15); color: var(--gold);
+      font-size: .75rem; font-weight: 700; padding: 3px 9px; border-radius: 20px;
+      border: 1px solid rgba(232,184,109,0.25);
+    }
+    .time-ago { font-size: .68rem; color: var(--text-muted); }
+    .repeat-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+    .repeat-yes { background: #4ade80; }
+    .repeat-no { background: var(--text-muted); }
+
+    /* ── EMPTY ── */
+    .empty {
+      text-align: center; padding: 60px 20px; color: var(--text-muted);
+    }
+    .empty .e-icon { font-size: 3rem; margin-bottom: 12px; opacity: .5; }
+    .empty p { font-size: .9rem; font-weight: 500; }
+
+    /* ── REGISTRO ── */
+    .form-title {
+      font-family: 'Playfair Display', serif; font-style: italic;
+      font-size: 1.15rem; color: var(--rose-light); margin-bottom: 16px; font-weight: 700;
+    }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: .75rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .5px; }
+    input, textarea, select {
+      width: 100%; background: var(--bg); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 12px 14px;
+      font-family: 'DM Sans', sans-serif; font-size: .9rem; color: var(--text);
+      outline: none; transition: border-color .2s;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--rose); }
+    input::placeholder, textarea::placeholder { color: var(--text-muted); }
+    textarea { resize: none; height: 80px; }
+    select { appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239a7080'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center; background-size: 18px;
+    }
+    select option { background: var(--surface); }
+
+    /* RATING STARS INPUT */
+    .star-input { display: flex; gap: 8px; }
+    .star-input button {
+      width: 38px; height: 38px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: var(--bg); color: var(--text-muted); font-size: .85rem; font-weight: 700;
+      cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .star-input button.sel { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+    /* RADIO */
+    .radio-group { display: flex; gap: 10px; }
+    .radio-btn {
+      flex: 1; padding: 11px 10px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: var(--bg); color: var(--text-muted); font-size: .85rem; font-weight: 600;
+      cursor: pointer; text-align: center; transition: all .15s; font-family: 'DM Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .radio-btn.sel { background: rgba(232,48,106,0.15); border-color: var(--rose); color: var(--rose-light); }
+
+    .btn-save {
+      width: 100%; background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+      color: #fff; border: none; border-radius: 12px; padding: 15px;
+      font-family: 'Playfair Display', serif; font-style: italic; font-weight: 700; font-size: 1.05rem;
+      cursor: pointer; margin-top: 6px; box-shadow: 0 4px 20px rgba(232,48,106,0.4);
+      transition: opacity .2s; letter-spacing: .3px;
+    }
+    .btn-save:active { opacity: .85; }
+
+    /* ── DETALLE ── */
+    .det-select-wrap { margin-bottom: 14px; }
+    .det-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .det-header {
+      background: linear-gradient(135deg, var(--rose-dark), #3a0a1c);
+      padding: 24px 20px; text-align: center;
+    }
+    .det-avatar {
+      width: 70px; height: 70px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--rose), #ff8ab0);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; font-weight: 900; color: #fff;
+      font-family: 'Playfair Display', serif;
+      margin: 0 auto 10px; box-shadow: 0 4px 20px rgba(0,0,0,.3);
+    }
+    .det-name { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 900; color: #fff; }
+    .det-age { color: rgba(255,255,255,.6); font-size: .82rem; margin-top: 2px; }
+    .det-body { padding: 18px 16px; }
+    .det-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .det-row:last-child { border-bottom: none; }
+    .det-lbl { font-size: .75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+    .det-val { font-size: .9rem; font-weight: 600; color: var(--text); text-align: right; max-width: 60%; }
+    .det-rating { color: var(--gold); font-size: 1rem; }
+    .det-repeat-yes { color: #4ade80; font-weight: 700; }
+    .det-repeat-no { color: var(--text-muted); font-weight: 700; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: calc(var(--nav-h) + 16px); left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 22px; border-radius: 24px;
+      font-size: .85rem; font-weight: 600; opacity: 0;
+      transition: opacity .3s, transform .3s;
+      white-space: nowrap; z-index: 300; pointer-events: none;
+      box-shadow: var(--shadow);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* delete btn */
+    .btn-del-det {
+      width: 100%; margin-top: 12px;
+      background: rgba(220,38,38,0.12); color: #f87171;
+      border: 1px solid rgba(220,38,38,0.25); border-radius: 12px;
+      padding: 13px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: .9rem;
+      cursor: pointer;
+    }
+
+    /* modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,.6); align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; width: 100%; max-width: 320px;
+      padding: 24px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.5);
+      animation: fadeUp .2s ease;
+    }
+    .modal h3 { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+    .modal p { font-size: .86rem; color: var(--text-muted); margin-bottom: 20px; }
+    .modal-btns { display: flex; gap: 10px; }
+    .modal-btns button {
+      flex: 1; padding: 12px; border: none; border-radius: 11px;
+      font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: .9rem; cursor: pointer;
+    }
+    .m-cancel { background: var(--surface2); color: var(--text); }
+    .m-confirm { background: #dc2626; color: #fff; }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="lip">💋</span>
+  <h1>Kiss List</h1>
+</header>
+
+<main>
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="home-hero">
+      <span class="big-lip">💋</span>
+      <h2>Mi Kiss List</h2>
+      <p>Tu registro secreto de besos</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-n" id="stat-total">0</div>
+        <div class="stat-lbl">Besados</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-n" id="stat-repeat" style="color:var(--gold)">0</div>
+        <div class="stat-lbl">Repetirías</div>
+      </div>
+    </div>
+    <div class="rating-avg card" id="avg-wrap" style="display:none;flex-direction:row;align-items:center;gap:14px;">
+      <div class="avg-n" id="avg-rating">0</div>
+      <div class="avg-info">
+        <div class="avg-label">Promedio de besos</div>
+        <div class="stars" id="avg-stars">★★★★★</div>
+      </div>
+    </div>
+    <div id="recientes-wrap"></div>
+  </div>
+
+  <!-- LISTA -->
+  <div class="page" id="page-lista">
+    <div id="lista-container"></div>
+  </div>
+
+  <!-- REGISTRO -->
+  <div class="page" id="page-registro">
+    <div class="card">
+      <div class="form-title">✨ Nuevo beso registrado</div>
+      <div class="form-group">
+        <label>Nombre del chico</label>
+        <input type="text" id="inp-nombre" placeholder="¿Cómo se llama?" />
+      </div>
+      <div class="form-group">
+        <label>Edad</label>
+        <input type="number" id="inp-edad" placeholder="Edad" min="1" max="99" />
+      </div>
+      <div class="form-group">
+        <label>Calificación del beso (1–10)</label>
+        <div class="star-input" id="rating-input"></div>
+      </div>
+      <div class="form-group">
+        <label>¿Hace cuánto no lo ves?</label>
+        <input type="text" id="inp-tiempo" placeholder="Ej: 2 semanas, 1 mes..." />
+      </div>
+      <div class="form-group">
+        <label>¿Lo volverías a repetir?</label>
+        <div class="radio-group">
+          <button class="radio-btn" id="rb-si" onclick="setRepeat(true)">💚 Sí</button>
+          <button class="radio-btn" id="rb-no" onclick="setRepeat(false)">🚫 No</button>
+        </div>
+      </div>
+      <button class="btn-save" onclick="guardarBeso()">💋 Guardar</button>
+    </div>
+  </div>
+
+  <!-- DETALLE -->
+  <div class="page" id="page-detalle">
+    <div class="det-select-wrap">
+      <select id="sel-beso" onchange="mostrarDetalle()">
+        <option value="">— Selecciona un chico —</option>
+      </select>
+    </div>
+    <div id="det-container" style="display:none">
+      <div class="det-card">
+        <div class="det-header">
+          <div class="det-avatar" id="d-avatar"></div>
+          <div class="det-name" id="d-nombre"></div>
+          <div class="det-age" id="d-edad"></div>
+        </div>
+        <div class="det-body">
+          <div class="det-row">
+            <span class="det-lbl">Calificación</span>
+            <span class="det-val det-rating" id="d-rating"></span>
+          </div>
+          <div class="det-row">
+            <span class="det-lbl">Hace cuánto no lo ves</span>
+            <span class="det-val" id="d-tiempo"></span>
+          </div>
+          <div class="det-row">
+            <span class="det-lbl">¿Lo repetirías?</span>
+            <span class="det-val" id="d-repeat"></span>
+          </div>
+          <div class="det-row">
+            <span class="det-lbl">Registrado</span>
+            <span class="det-val" id="d-fecha"></span>
+          </div>
+        </div>
+      </div>
+      <button class="btn-del-det" onclick="pedirEliminar()">🗑 Eliminar registro</button>
+    </div>
+    <div class="empty" id="det-empty" style="display:none">
+      <div class="e-icon">💔</div>
+      <p>No hay registros aún</p>
+    </div>
+  </div>
+</main>
+
+<nav>
+  <button class="active" onclick="irA('home',this)" id="nav-home">
+    <span class="nav-icon">🏠</span>Inicio
+  </button>
+  <button onclick="irA('lista',this)" id="nav-lista">
+    <span class="nav-icon">📋</span>Lista
+  </button>
+  <button onclick="irA('registro',this)" id="nav-registro">
+    <span class="nav-icon">💋</span>Registrar
+  </button>
+  <button onclick="irA('detalle',this)" id="nav-detalle">
+    <span class="nav-icon">🔍</span>Detalle
+  </button>
+</nav>
+
+<div class="modal-overlay" id="modal-del">
+  <div class="modal">
+    <h3>Eliminar registro</h3>
+    <p id="modal-msg">¿Segura que quieres eliminar este registro?</p>
+    <div class="modal-btns">
+      <button class="m-cancel" onclick="cerrarModal()">Cancelar</button>
+      <button class="m-confirm" onclick="confirmarEliminar()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── STORAGE ──
+  function getBesos() { return JSON.parse(localStorage.getItem('besos') || '[]'); }
+  function saveBesos(b) { localStorage.setItem('besos', JSON.stringify(b)); }
+  function getNextId() {
+    const n = parseInt(localStorage.getItem('nid') || '1');
+    localStorage.setItem('nid', n + 1); return n;
+  }
+
+  // ── RATING BUILD ──
+  let ratingVal = 0;
+  function buildRatingInput() {
+    const c = document.getElementById('rating-input');
+    c.innerHTML = '';
+    for (let i = 1; i <= 10; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = i;
+      if (i === ratingVal) b.classList.add('sel');
+      b.onclick = () => { ratingVal = i; buildRatingInput(); };
+      c.appendChild(b);
+    }
+  }
+  buildRatingInput();
+
+  // ── REPEAT ──
+  let repeatVal = null;
+  function setRepeat(v) {
+    repeatVal = v;
+    document.getElementById('rb-si').classList.toggle('sel', v === true);
+    document.getElementById('rb-no').classList.toggle('sel', v === false);
+  }
+
+  // ── NAV ──
+  function irA(page, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    if (btn) btn.classList.add('active');
+    if (page === 'home') renderHome();
+    if (page === 'lista') renderLista();
+    if (page === 'detalle') renderDetalle();
+  }
+
+  // ── UTILS ──
+  function tiempoRelativo(ts) {
+    const diff = Date.now() - ts;
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'Hace un momento';
+    if (mins < 60) return `Hace ${mins} min`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `Hace ${hrs}h`;
+    const days = Math.floor(hrs / 24);
+    if (days < 7) return `Hace ${days} días`;
+    return new Date(ts).toLocaleDateString('es', { day: '2-digit', month: 'short' });
+  }
+
+  function inicial(nombre) { return nombre ? nombre[0].toUpperCase() : '?'; }
+
+  function estrellas(n) {
+    const full = Math.round(n / 2);
+    return '★'.repeat(Math.min(full, 5)) + '☆'.repeat(Math.max(0, 5 - full));
+  }
+
+  // ── HOME ──
+  function renderHome() {
+    const besos = getBesos();
+    document.getElementById('stat-total').textContent = besos.length;
+    const repetiria = besos.filter(b => b.repeat === true).length;
+    document.getElementById('stat-repeat').textContent = repetiria;
+
+    const avgWrap = document.getElementById('avg-wrap');
+    if (besos.length > 0) {
+      const avg = (besos.reduce((s, b) => s + b.rating, 0) / besos.length).toFixed(1);
+      document.getElementById('avg-rating').textContent = avg;
+      document.getElementById('avg-stars').textContent = estrellas(parseFloat(avg));
+      avgWrap.style.display = 'flex';
+    } else { avgWrap.style.display = 'none'; }
+
+    const rec = document.getElementById('recientes-wrap');
+    if (besos.length === 0) {
+      rec.innerHTML = `<div class="empty"><div class="e-icon">💋</div><p>Aún no hay besos registrados</p></div>`;
+    } else {
+      const sorted = [...besos].sort((a,b) => b.ts - a.ts).slice(0, 3);
+      rec.innerHTML = `<div style="font-size:.72rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;">Recientes</div>` +
+        sorted.map(b => kissCard(b)).join('');
+    }
+  }
+
+  function kissCard(b) {
+    return `<div class="kiss-card" onclick="irA('detalle', document.getElementById('nav-detalle')); setTimeout(()=>{document.getElementById('sel-beso').value=${b.id}; mostrarDetalle();},50)">
+      <div class="kiss-avatar">${inicial(b.nombre)}</div>
+      <div class="kiss-info">
+        <div class="kiss-name">${b.nombre}</div>
+        <div class="kiss-sub">${b.edad} años · ${b.tiempo}</div>
+      </div>
+      <div class="kiss-right">
+        <span class="rating-pill">⭐ ${b.rating}/10</span>
+        <span class="time-ago">${tiempoRelativo(b.ts)}</span>
+        <div class="repeat-dot ${b.repeat ? 'repeat-yes' : 'repeat-no'}"></div>
+      </div>
+    </div>`;
+  }
+
+  // ── LISTA ──
+  function renderLista() {
+    const besos = getBesos();
+    const c = document.getElementById('lista-container');
+    if (besos.length === 0) {
+      c.innerHTML = `<div class="empty"><div class="e-icon">💋</div><p>Aún no hay besos registrados</p></div>`;
+      return;
+    }
+    const sorted = [...besos].sort((a,b) => b.ts - a.ts);
+    c.innerHTML = sorted.map(b => kissCard(b)).join('');
+  }
+
+  // ── REGISTRO ──
+  function guardarBeso() {
+    const nombre = document.getElementById('inp-nombre').value.trim();
+    const edad = document.getElementById('inp-edad').value.trim();
+    const tiempo = document.getElementById('inp-tiempo').value.trim();
+    if (!nombre || !edad || !ratingVal || !tiempo || repeatVal === null) {
+      showToast('💋 Completa todos los campos'); return;
+    }
+    const besos = getBesos();
+    besos.push({ id: getNextId(), nombre, edad: parseInt(edad), rating: ratingVal, tiempo, repeat: repeatVal, ts: Date.now() });
+    saveBesos(besos);
+    showToast('💋 ¡Beso registrado!');
+    // reset
+    document.getElementById('inp-nombre').value = '';
+    document.getElementById('inp-edad').value = '';
+    document.getElementById('inp-tiempo').value = '';
+    ratingVal = 0; repeatVal = null;
+    buildRatingInput();
+    setRepeat(null);
+    document.getElementById('rb-si').classList.remove('sel');
+    document.getElementById('rb-no').classList.remove('sel');
+    irA('lista', document.getElementById('nav-lista'));
+  }
+
+  // ── DETALLE ──
+  function renderDetalle() {
+    const besos = getBesos();
+    const sel = document.getElementById('sel-beso');
+    sel.innerHTML = '<option value="">— Selecciona un chico —</option>';
+    document.getElementById('det-container').style.display = 'none';
+    if (besos.length === 0) {
+      document.getElementById('det-empty').style.display = 'block';
+    } else {
+      document.getElementById('det-empty').style.display = 'none';
+      [...besos].sort((a,b) => b.ts - a.ts).forEach(b => {
+        sel.innerHTML += `<option value="${b.id}">${b.nombre}</option>`;
+      });
+    }
+  }
+
+  function mostrarDetalle() {
+    const id = parseInt(document.getElementById('sel-beso').value);
+    if (!id) { document.getElementById('det-container').style.display = 'none'; return; }
+    const b = getBesos().find(x => x.id === id);
+    if (!b) return;
+    document.getElementById('d-avatar').textContent = inicial(b.nombre);
+    document.getElementById('d-nombre').textContent = b.nombre;
+    document.getElementById('d-edad').textContent = b.edad + ' años';
+    document.getElementById('d-rating').textContent = estrellas(b.rating) + '  ' + b.rating + '/10';
+    document.getElementById('d-tiempo').textContent = b.tiempo;
+    document.getElementById('d-repeat').innerHTML = b.repeat
+      ? '<span class="det-repeat-yes">💚 Sí, claro</span>'
+      : '<span class="det-repeat-no">🚫 No gracias</span>';
+    document.getElementById('d-fecha').textContent = new Date(b.ts).toLocaleDateString('es', { day:'2-digit', month:'long', year:'numeric' });
+    document.getElementById('det-container').style.display = 'block';
+  }
+
+  let deletingId = null;
+  function pedirEliminar() {
+    deletingId = parseInt(document.getElementById('sel-beso').value);
+    const b = getBesos().find(x => x.id === deletingId);
+    document.getElementById('modal-msg').textContent = `¿Eliminar el registro de ${b?.nombre}?`;
+    document.getElementById('modal-del').classList.add('open');
+  }
+  function cerrarModal() { document.getElementById('modal-del').classList.remove('open'); }
+  function confirmarEliminar() {
+    saveBesos(getBesos().filter(b => b.id !== deletingId));
+    cerrarModal(); renderDetalle();
+    document.getElementById('det-container').style.display = 'none';
+    showToast('Registro eliminado');
+  }
+
+  // ── TOAST ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+  renderHome();
+</script>
+</body>
+</html>
