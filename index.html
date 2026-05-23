@@ -549,8 +549,8 @@
     if (besos.length === 0) {
       rec.innerHTML = `<div class="empty"><div class="e-icon">💋</div><p>Aún no hay besos registrados</p></div>`;
     } else {
-      const sorted = [...besos].sort((a,b) => b.ts - a.ts).slice(0, 3);
-      rec.innerHTML = `<div style="font-size:.72rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;">Recientes</div>` +
+      const sorted = [...besos].sort((a,b) => b.ts - a.ts).slice(0, 1);
+      rec.innerHTML = `<div style="font-size:.72rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;">Último beso</div>` +
         sorted.map(b => kissCard(b)).join('');
     }
   }
